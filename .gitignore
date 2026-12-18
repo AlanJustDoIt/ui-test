@@ -1,0 +1,6 @@
+# AI-Generated: Qoder Agent 2026-12-17
+node_modules/
+coverage/
+test-results/
+*.log
+.DS_Store

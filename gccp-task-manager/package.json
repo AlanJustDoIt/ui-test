@@ -1,0 +1,15 @@
+{
+  "name": "gccp-taskhub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GCCP TaskHub 项目任务管理系统（零依赖静态前端 + Node 内置测试）",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test tests",
+    "test:coverage": "node --test --experimental-test-coverage tests",
+    "check": "node --check prototype/core.js && node --check prototype/views.js && node --check prototype/data.js && node --check prototype/app.js"
+  }
+}

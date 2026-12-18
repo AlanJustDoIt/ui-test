@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<!-- AI-Generated: Qoder Agent 2026-12-17 -->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCCP TaskHub · 项目任务管理中心</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ 顶部导航（Manulife 官网风格） ============ -->
+<header class="topnav">
+  <div class="topnav-inner">
+    <button class="brand" data-nav="dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.2 4.2L19 7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">GCCP <em>TaskHub</em></span>
+        <span class="brand-sub">项目任务管理中心</span>
+      </span>
+    </button>
+
+    <nav class="nav-links" id="navLinks" aria-label="主导航">
+      <button class="nav-link active" data-nav="dashboard">工作台</button>
+      <button class="nav-link" data-nav="projects">项目</button>
+      <button class="nav-link" data-nav="my-tasks">我的任务<span class="nav-count" id="myTaskCount"></span></button>
+      <button class="nav-link" data-nav="team">团队</button>
+    </nav>
+
+    <div class="topnav-right">
+      <button class="icon-btn" id="btnSearch" title="搜索任务" aria-label="搜索任务">
+        <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btnBell" title="通知" aria-label="通知">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 16V11a6 6 0 1112 0v5l1.5 2h-15L6 16z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M10 20a2.2 2.2 0 004 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+        <i class="ping"></i>
+      </button>
+      <button class="btn primary" id="btnNewTask">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        新建任务
+      </button>
+      <button class="avatar" id="meAvatar" title="Alan Chen · CIO">AC</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 主内容区（各视图由 app.js 渲染） ============ -->
+<main class="content">
+  <section class="view" id="view-dashboard"></section>
+  <section class="view" id="view-projects" hidden></section>
+  <section class="view" id="view-project" hidden></section>
+  <section class="view" id="view-my-tasks" hidden></section>
+  <section class="view" id="view-team" hidden></section>
+</main>
+
+<!-- ============ 遮罩 ============ -->
+<div class="scrim" id="scrim"></div>
+
+<!-- ============ 任务详情抽屉 ============ -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="drawer-head-main">
+      <div class="drawer-id" id="drawerId"></div>
+      <div class="drawer-title" id="drawerTitle"></div>
+    </div>
+    <button class="icon-btn" id="drawerClose" aria-label="关闭">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<!-- ============ 新建任务弹窗 ============ -->
+<div class="modal-wrap" id="taskModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="新建任务">
+    <div class="modal-head">
+      <div>
+        <div class="modal-kicker">New Task</div>
+        <h3>新建任务</h3>
+      </div>
+      <button class="icon-btn" id="taskModalClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <form id="taskForm" class="form-grid" autocomplete="off">
+      <div class="form-group full">
+        <label class="form-label" for="fTitle">任务标题 <span class="req">*</span></label>
+        <input class="input" id="fTitle" name="title" placeholder="例如：完成资源画布节点对齐优化" required maxlength="60">
+      </div>
+      <div class="form-group full">
+        <label class="form-label" for="fDesc">任务描述</label>
+        <textarea class="textarea" id="fDesc" name="desc" placeholder="补充背景、目标与验收口径…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fProject">所属项目 <span class="req">*</span></label>
+        <select class="select" id="fProject" name="projectId" required></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fAssignee">负责人 <span class="req">*</span></label>
+        <select class="select" id="fAssignee" name="assignee" required></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fPriority">优先级</label>
+        <select class="select" id="fPriority" name="priority">
+          <option value="P0">紧急</option>
+          <option value="P1">高</option>
+          <option value="P2" selected>中</option>
+          <option value="P3">低</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fStatus">初始状态</label>
+        <select class="select" id="fStatus" name="status">
+          <option value="todo" selected>待办</option>
+          <option value="doing">进行中</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fDue">截止日期 <span class="req">*</span></label>
+        <input class="input" id="fDue" name="due" type="date" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fTags">标签（逗号分隔）</label>
+        <input class="input" id="fTags" name="tags" placeholder="前端, 交互">
+      </div>
+      <div class="modal-actions full">
+        <button type="button" class="btn" id="taskModalCancel">取消</button>
+        <button type="submit" class="btn primary">创建任务</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ 全局搜索弹窗 ============ -->
+<div class="modal-wrap" id="searchModal">
+  <div class="modal search-modal" role="dialog" aria-modal="true" aria-label="搜索任务">
+    <div class="search-head">
+      <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input class="search-box" id="searchInput" placeholder="搜索任务标题、编号、标签…" autocomplete="off">
+      <button class="icon-btn" id="searchClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</div>
+
+<!-- ============ Toast ============ -->
+<div class="toast-zone" id="toastZone"></div>
+
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
